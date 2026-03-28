@@ -1,0 +1,100 @@
+\documentclass{article}
+
+% page layout
+\usepackage[letterpaper, textwidth=125mm, textheight=230mm]{geometry}
+\usepackage{setspace}
+\setstretch{1.08}
+\sloppy\sloppypar\raggedbottom\frenchspacing
+
+% list management
+\usepackage{enumitem}
+\setlist{itemsep=0.0ex}
+\setlist[enumerate]{label=\textsl{(\alph*)}}
+
+% problem typesetting -- THIS IS SO INSANE
+\usepackage{amsmath, amsthm}
+\makeatletter
+\def\th@definition{%
+  \thm@notefont{}% same as heading font
+  \normalfont % body font
+}
+\makeatother
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@thm}{\thm@headpunct{.}}{\thm@headpunct{:}}{}{}
+\makeatother
+\theoremstyle{definition}
+\newcommand{\problemname}{Problem}
+\newtheorem{problem}{\problemname}
+\newcommand{\probref}[1]{\problemname~\ref{#1}}
+\theoremstyle{remark}
+\newcommand{\notename}{Note}
+\newtheorem{note}{\notename}[problem]
+\newcommand{\noteref}[1]{\textit{\notename}~\ref{#1}}
+
+% math macros
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\setof}[1]{\left\{{#1}\right\}}
+
+% units macros
+\newcommand{\unit}[1]{\mathrm{#1}}
+\newcommand{\km}{\unit{km}}
+\newcommand{\s}{\unit{s}}
+\newcommand{\kmps}{\km\,\s^{-1}}
+
+\begin{document}
+\section*{Bayesian evidence and cross-validation problem set}
+\noindent
+\textit{by} \textbf{David W. Hogg} (Flatiron) and \textbf{Megan Bedell} (Flatiron)
+
+\paragraph{Introduction:}
+Exoplanet communities are pretty Bayesian these days.
+That's good: Bayesian inference has a self-consistent philosophy and has good properties with respect to model structure and nuisance parameters.
+It is also is associated with useful tools, such as Markov Chain Monte Carlo.
+
+The technical justification for fully Bayesian approaches is that the investigator use priors that \emph{quantitatively and accurately represent their beliefs}.
+That's a big ask, and rarely realizable in practice.
+Some Bayesian results don't depend much on the prior pdf---for example when the detection of a planet is very secure (very high in signal-to-noise ratio), the form of the prior pdf is not strongly imprinted on the posterior pdf.
+However, some Bayesian results depend critically on the prior pdf, no matter how good the data are.
+One important example of this is what's known as the \emph{evidence integral} or what we call the \emph{fully marginalized likelihood (FML)}.
+
+In some sense, the FML measures the consistency of the data with the prior expectations of the model.
+Thus it is very sensitive to the width (or hyper-volume really) of the prior pdf.
+In many contemporary Bayesian inferences, the limits or edges or total width of the prior pdfs is set heuristically or intuitively, and not precisely aligned with anyone's quantitative beliefs.
+In these cases, the FML depends critically on those arbitrary choices, and thus the FML cannot be used for rigorous scientific decision-making (such as: Is there a planet here?).
+
+This problem set elucidates these issues and shows that there are excellent empirical methods to do model selection and to deliver quantitative, rigorous model comparisons.
+An important part of what follows is that the \emph{oredictions for new or held-out data} are generally far less sensitive to prior pdf choices than the FML or evidence.
+
+\begin{problem}[basic information theory]
+In what follows we will need to know approximate signal-to-noise ratios expected for planets of different periods and amplitudes.
+Imagine that you have a set $\setof{y_i}_{i=1}^n$ of $n$ radial-velocity measurements $y_i$, taken at randomly selected times $0<t_i<T$, and that each of these
+measurements has an associated radial-velocity uncertainty $\sigma_i$.
+Assume that these uncertainties accurately represent a Gaussian noise process with zero mean and variance $\sigma_i^2$.
+
+Now imagine that there is a sinusoidal signal of period $P$ in these data, where $P$ is less than the total time baseline $T$ of the observations.
+What is the expected uncertainty $\sigma_\kappa$ on the ampliude (in radial-velocity units) of that signal, as it would be measured in that data set?
+Compute this using the Fisher information.
+\end{problem}
+
+\begin{note}
+There are different levels of sophistication you can use here.
+For now, assume that you are told the period $P$ and that the signal is purely sinusoidal, and you want to know you uncertainty on the amplitude of the signal.
+\end{note}
+
+\begin{note}
+If you want extra credit, make the observing times realistic for a ground-based observatory at a particular latitude, a star at a particular Declination, and reasonable weather patterns, and have the data span 5 or 10\,y.
+\end{note}
+
+\begin{problem}[simulate EPRV data]
+As our trial problem, we will make simple fake radial-velocity data, like what is used to detect exoplanets.
+Gather code and make data with the following properties:
+Choose 1000 time points randomly over a period of five years.
+Choose a mean radial-velocity for the star randomly (from some distribution like a Gaussian with root-variance of $20\,\kmps$).
+Choose randomly periods, eccentricities, velocity amplitudes, arguments of perihelia,
+and perihelion times for a set of $K$ planets (all from some reasonable distributions).
+
+HOGG: write this problem.
+\end{problem}
+
+\end{document}

@@ -66,8 +66,9 @@ Thus it is very sensitive to the width (or hyper-volume really) of the prior pdf
 In many contemporary Bayesian inferences, the limits or edges or total width of the prior pdfs is set heuristically or intuitively, and not precisely aligned with anyone's quantitative beliefs.
 In these cases, the FML depends critically on those arbitrary choices, and thus the FML cannot be used for rigorous scientific decision-making (such as: Is there a planet signal here?).
 
-This problem set elucidates these issues and shows that there are excellent empirical methods to do model selection and to deliver quantitative, rigorous model comparisons.
+This problem set elucidates these issues and shows that there are excellent empirical methods to do model selection and to deliver quantitative, rigorous model or hypothesis comparisons.
 An important part of what follows is that the \emph{oredictions for new or held-out data} are generally far less sensitive to prior pdf choices than the FML or evidence.
+They are also far, far easier to compute.
 
 \begin{problem}[basic information theory]
 In what follows we will need to know approximate signal-to-noise ratios expected for planet signals of different periods and amplitudes.
@@ -101,7 +102,7 @@ For now, assume that you are told the period $P$ and that the signal is purely s
 
 \begin{note}
   If you want extra credit, make the observing times realistic for a ground-based observatory at a particular latitude, a star at a particular Declination, and reasonable weather patterns.
-  When you do this, the plot should be more interesting than in a Poisson-random case.
+  When you do this, the plot should be more interesting than in the (unrealistic) Poisson-random case.
 \end{note}
 
 \begin{problem}[simulate EPRV data]
@@ -132,8 +133,16 @@ Do the planet signals appear in the data at about the significances that you exp
   If you use an existing package, make sure you understand its parameterizations of planets and planet signals; things can get weird.
 \end{note}
 
+\begin{note}
+We strongly recommend making your planetary system non-resonant.
+That is, avoid having pairs of planet periods that are simple ratios of one another, like factors of $2$ or $2/3$ and so on.
+\end{note}
+
 \begin{problem}[search for planet signals]
-Take the fake data set you have made, and forget the 
+Take the fake data set you have made, and forget the ... HOGG WRITE this.
+
+Is there anything deeply surprising about the peaks in your periodogram?
+There won't necessarily be, but there are many things that can go weird here \cite{eccvsresonance}.
 \end{problem}
 
 \begin{note}

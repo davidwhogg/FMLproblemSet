@@ -111,7 +111,7 @@ Gather code and make data with the following properties:
 Choose $n\sim 500$ time points in a time span of $T\sim 5\,\yr$, and choose uncertainties $\sigma_i$ that are all around $1\,\mps$ (if you want to be lazy, make them all exactly this value).
 
 Choose a mean radial-velocity for the star randomly (from some distribution like a Gaussian with root-variance of $20\,\kmps$).
-Choose randomly periods $P$, eccentricities $e$, velocity amplitudes $\kappa$, arguments of perihelia $\varpi$, and fiducial perihelion times $t_0$, for a set of $K=10$ \emph{true} planet signals.
+Choose randomly periods $P$, eccentricities $e$, velocity amplitudes $\kappa$, arguments of perihelia $\varpi$, and fiducial perihelion times $t_0$ (five total parameters), for a set of $K=10$ \emph{true} planet signals.
 Choose them literally by hand to make an interesting system!
 Make sure you don't have any eccentricities that are extremely high (let's keep the eccentricities below 0.1) and make sure your signals have reasonable amplitudes, which should range from $0.05$ to $5\,\mps$.
 Importantly for what follows, make sure that a few of your planet signals are low enough in amplitude that they will be less than 3 sigma detections, a few are high enough amplitude that they will be 3 to 10 sigma, and a few will be greater than 10 sigma.
@@ -139,7 +139,11 @@ That is, avoid having pairs of planet periods that are simple ratios of one anot
 \end{note}
 
 \begin{problem}[search for planet signals]
-Take the fake data set you have made, and forget the ... HOGG WRITE this.
+Take the fake data set you have made, and forget the true planet signals you put in there.
+Your job now is to \emph{find them}, as if you didn't know what is in there.
+The simplest approaches to this problem look like \emph{periodograms}.
+Fire up a Lomb--Scargle periodogram \cite{lombscargle} or equivalent.
+Importantly, it has to work on irregularly sampled data (since your data are irregularly sampled).
 
 Is there anything deeply surprising about the peaks in your periodogram?
 There won't necessarily be, but there are many things that can go weird here \cite{eccvsresonance}.
@@ -153,13 +157,71 @@ There won't necessarily be, but there are many things that can go weird here \ci
   That's more realistic than the case in which everyone knows everything, like a God.
 \end{note}
 
-\begin{problem}[characterize all the planet signals, as a frequentist]
-HOGG: Write this.
+\begin{problem}[characterize all the planet signals, as a frequentist]\label{prob:frequentist}
+Order the peaks in your periodogram from tallest to shortest (or in some even better way).
+Now perform a set of ordered least-square fits:
+
+In the first least-square fit, find the amplitude $\kappa$, period $P$, eccentricity $e$, and other parameters (there should be five parameters for the planet signal plus an overall system velocity parameter) of the strongest planet signal.
+Fit for these six parameters $\theta$ by optimizing $\chi^2$
+\begin{align}
+    \chi^2(\theta) &= \sum_{i=1}^N \frac{[y_i - m(t_i; \theta)]^2}{\sigma_i^2} ~,
+\end{align}
+where $m(t_i; \theta)$ is the prediction for the radial velocity $y_i$ at time $t_i$ given parameters $\theta$.
+At the best-fit parameters $\hat\theta = \arg\min_\theta \chi^2(\theta)$, your uncertainty estimate is given by
+\begin{align}
+    C_\theta^{-1} &= \left.\frac{\dd^2\chi^2}{\dd\theta^2}\right|_{\hat\theta} ~,
+\end{align}
+where $C_\theta$ is the $6\times 6$ variance tensor of the uncertainty (or an estimate of it).
+The (profiled, if you want to get technical) uncertainty variance $\sigma_\kappa^2$ on the amplitude $\kappa$ is the diagonal element of $C_\theta$ corresponding to the parameter $\kappa$.
+That is, you invert $C_\theta^{-1}$ and take a diagonal element.
+My recommendation is to say that the planet is successfully detected if $\kappa/\sigma_\kappa > 5$ (or some number bigger than 5).
+This is a signal-to-noise criterion, and pretty safe and reliable.
+
+In the second least-square fit, find the parameters for the top two planet signals.
+With the system velocity included, this will be a 11-parameter fit,
+and you will get an $11\times 11$ variance tensor.
+Everything proceeds as before but now you get two signal-to-noise criteria to check.
+
+Keep going, adding one planet at a time (see below for notes about initialization and optimization).
+Keep going until you can't stand it any more.
+Which planets consistently meet the signal-to-noise criterion and which don't?
+Do these results conform to your expectations?
 \end{problem}
 
+\begin{note}
+    HOGG: something about optimization and initialization.
+    You want to freeze the periods for the first round of optimization.
+\end{note}
+
+\begin{note}
+    HOGG: Something about likelihood ratio or BIC vs signal-to-noise.
+\end{note}
+
+\begin{note}
+  The inverse of the diagonal element of $C_\theta^{-1}$ is not the same as the diagonal element of $C_\theta$.
+\end{note}
+
+\begin{note}
+    It's more numerically stable to use \texttt{solve()} than \texttt{inv()}.
+    Figure out how to write a line of code that uses \texttt{solve()} and not \texttt{inv()} but returns the diagonal elements of $C_\theta$ that you care about.
+\end{note}
+
 \begin{problem}[characterize all the planet signals, as a Bayesian]
-HOGG: Write this.
+HOGG: Make up two priors for everything, called wide and narrow.
+
+HOGG: Set up an MCMC, and initialize with the set of $K$ planets that were at least marginally detected in \probref{prob:frequentist}.
+
+HOGG: Do everything simultaneously. This will be expensive af.
+
+HOGG: Plot corner plots for the $K$ planet amplitudes. If you have guts, include some planet signals that don't quite make your signal-to-noise criterion above.
+
+HOGG: Now do it again with the other prior.
+How sensitive are your results to the prior choice?
 \end{problem}
+
+\begin{note}
+    We predict that the results will \emph{not} be very sensitive to the choice of prior.
+\end{note}
 
 \begin{problem}[compute evidence integrals; FML]
 HOGG: Write this.
